@@ -1,3 +1,10 @@
+<img width="370" height="792" alt="sebelum full mobile" src="https://github.com/user-attachments/assets/71c5ebd7-58f3-4ad6-a904-ae8a8e055157" />
+<img width="1916" height="910" alt="sebelum full" src="https://github.com/user-attachments/assets/bddd44b2-458b-44eb-81ca-a19e89749188" />
+<img width="1917" height="1022" alt="insights lighthouse" src="https://github.com/user-attachments/assets/13b30f59-bb18-4af9-b6fd-dd61c864ff0f" />
+<img width="1917" height="1017" alt="sebelum" src="https://github.com/user-attachments/assets/12a1326c-02a7-438d-af60-be5ae0b5daee" />
+<img width="1457" height="587" alt="vitest" src="https://github.com/user-attachments/assets/5466d1ce-754d-4d0a-9f3a-69a7d8da1859" />
+<img width="1917" height="1020" alt="setelah optimisasi desktop" src="https://github.com/user-attachments/assets/676427ff-1588-4129-9afd-75c3194ada8a" />
+<img width="1917" height="1020" alt="setelah optimisasi mobile" src="https://github.com/user-attachments/assets/1cb2b6fd-3a80-4796-8587-b8ea8b52a756" />
 <img width="1917" height="1020" alt="loading" src="https://github.com/user-attachments/assets/db62d926-fb5d-493a-8d58-4dae81b23433" />
 <img width="1917" height="1020" alt="gagal" src="https://github.com/user-attachments/assets/68cf2dcc-1c22-49ba-9875-726320364d5b" />
 <img width="1917" height="1018" alt="sukses" src="https://github.com/user-attachments/assets/ab44c263-0af6-4968-a8d4-5b7bbef0b66b" />
