@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import Header from './components/Header';
-import FormTambahMenu from './components/FormTambahMenu';
-import DaftarMenu from './components/DaftarMenu';
-import InspirasiMenu from './components/InspirasiMenu';
 import AuthForm from './components/AuthForm';
+import { pilihMenuAcak } from './utils/menuUtils';
 import gambarMie from './assets/miayam.jpg';
+
+const FormTambahMenu = lazy(() => import('./components/FormTambahMenu'));
+const DaftarMenu = lazy(() => import('./components/DaftarMenu'));
+const InspirasiMenu = lazy(() => import('./components/InspirasiMenu'));
 
 const API_URL = 'http://localhost:3000';
 
@@ -22,14 +24,14 @@ export default function App() {
   const [hasilAcak, setHasilAcak] = useState(null);
   const [tabAktif, setTabAktif] = useState('beranda');
 
-  const handleLogout = () => {
+  const handleLogout = useCallback(() => {
     localStorage.removeItem('accessToken');
     setToken(null);
     setMenus([]);
     setHasilAcak(null);
-  };
+  }, []);
 
-  const fetchMenus = async () => {
+  const fetchMenus = useCallback(async () => {
     try {
       const res = await fetch(`${API_URL}/menu`, {
         headers: getAuthHeaders(),
@@ -47,66 +49,72 @@ export default function App() {
     } catch (err) {
       console.error('Gagal mengambil data menu:', err);
     }
-  };
+  }, [handleLogout]);
 
   useEffect(() => {
     if (token) {
       fetchMenus();
     }
-  }, [token]);
+  }, [token, fetchMenus]);
 
-  const tambahMenu = async (menuBaru) => {
-    const { id, ...payload } = menuBaru;
-    try {
-      const res = await fetch(`${API_URL}/menu`, {
-        method: 'POST',
-        headers: getAuthHeaders(),
-        body: JSON.stringify(payload),
-      });
+  const tambahMenu = useCallback(
+    async (menuBaru) => {
+      const { id, ...payload } = menuBaru;
+      try {
+        const res = await fetch(`${API_URL}/menu`, {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify(payload),
+        });
 
-      if (res.status === 401) {
-        handleLogout();
-        return;
+        if (res.status === 401) {
+          handleLogout();
+          return;
+        }
+
+        if (res.ok) {
+          const created = await res.json();
+          setMenus((prev) => [...prev, created]);
+          setTabAktif('daftar');
+        }
+      } catch (err) {
+        console.error('Gagal menambah menu:', err);
       }
+    },
+    [handleLogout]
+  );
 
-      if (res.ok) {
-        const created = await res.json();
-        setMenus((prev) => [...prev, created]);
-        setTabAktif('daftar');
+  const hapusMenu = useCallback(
+    async (id) => {
+      try {
+        const res = await fetch(`${API_URL}/menu/${id}`, {
+          method: 'DELETE',
+          headers: getAuthHeaders(),
+        });
+
+        if (res.status === 401) {
+          handleLogout();
+          return;
+        }
+
+        if (res.ok) {
+          setMenus((prev) => prev.filter((item) => item.id !== id));
+        }
+      } catch (err) {
+        console.error('Gagal menghapus menu:', err);
       }
-    } catch (err) {
-      console.error('Gagal menambah menu:', err);
-    }
-  };
+    },
+    [handleLogout]
+  );
 
-  const hapusMenu = async (id) => {
-    try {
-      const res = await fetch(`${API_URL}/menu/${id}`, {
-        method: 'DELETE',
-        headers: getAuthHeaders(),
-      });
-
-      if (res.status === 401) {
-        handleLogout();
-        return;
-      }
-
-      if (res.ok) {
-        setMenus((prev) => prev.filter((item) => item.id !== id));
-      }
-    } catch (err) {
-      console.error('Gagal menghapus menu:', err);
-    }
-  };
-
-  const acakMenu = () => {
-    if (menus.length === 0) {
+  const acakMenu = useCallback(() => {
+    const terpilih = pilihMenuAcak(menus);
+    if (!terpilih) {
       alert('Daftar menu masih kosong! Tambahkan menu terlebih dahulu.');
       return;
     }
-    const randomIndex = Math.floor(Math.random() * menus.length);
-    setHasilAcak(menus[randomIndex]);
-  };
+    setHasilAcak(terpilih);
+  }, [menus]);
 
   if (!token) {
     return <AuthForm onLoginSuccess={(newToken) => setToken(newToken)} />;
@@ -132,7 +140,14 @@ export default function App() {
             <h2 className="text-xl font-bold text-green-700 mb-2">Bingung mau makan apa hari ini?</h2>
             <p className="text-gray-600 mb-6 text-sm">Tenang, biarkan aplikasi ini yang memilihkan menu untukmu!</p>
 
-            <img src={gambarMie} alt="Mie Ayam" className="w-3/4 mx-auto rounded-md mb-6 shadow-sm" />
+            <img
+              src={gambarMie}
+              alt="Mie Ayam"
+              width="800"
+              height="533"
+              fetchPriority="high"
+              className="w-3/4 mx-auto rounded-md mb-6 shadow-sm"
+            />
 
             <button onClick={acakMenu} className="w-full bg-green-700 hover:bg-green-800 text-white font-bold py-3 px-4 rounded-md transition">
               Acak Menu Sekarang!
@@ -146,21 +161,21 @@ export default function App() {
           </div>
         )}
 
-        {tabAktif === 'tambah' && (
-          <div className="w-full max-w-2xl bg-white p-6 rounded-lg shadow-md">
-            <FormTambahMenu onTambah={tambahMenu} />
-          </div>
-        )}
+        <Suspense fallback={<p className="text-gray-500 text-sm py-6">Memuat halaman...</p>}>
+          {tabAktif === 'tambah' && (
+            <div className="w-full max-w-2xl bg-white p-6 rounded-lg shadow-md">
+              <FormTambahMenu onTambah={tambahMenu} />
+            </div>
+          )}
 
-        {tabAktif === 'daftar' && (
-          <div className="w-full max-w-2xl bg-white p-6 rounded-lg shadow-md">
-            <DaftarMenu menus={menus} onHapus={hapusMenu} />
-          </div>
-        )}
+          {tabAktif === 'daftar' && (
+            <div className="w-full max-w-2xl bg-white p-6 rounded-lg shadow-md">
+              <DaftarMenu menus={menus} onHapus={hapusMenu} />
+            </div>
+          )}
 
-        {tabAktif === 'inspirasi' && (
-          <InspirasiMenu />
-        )}
+          {tabAktif === 'inspirasi' && <InspirasiMenu />}
+        </Suspense>
       </main>
 
       <footer className="py-6 text-center text-gray-400 text-sm">
