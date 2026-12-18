@@ -1,5 +1,7 @@
 import { useState } from 'react';
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+
 export default function AuthForm({ onLoginSuccess }) {
   const [isRegister, setIsRegister] = useState(false);
   const [nama, setNama] = useState('');
@@ -17,7 +19,7 @@ export default function AuthForm({ onLoginSuccess }) {
     const body = isRegister ? { nama, email, password } : { email, password };
 
     try {
-      const res = await fetch(`http://localhost:3000${endpoint}`, {
+      const res = await fetch(`${API_URL}${endpoint}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),

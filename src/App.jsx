@@ -8,7 +8,7 @@ const FormTambahMenu = lazy(() => import('./components/FormTambahMenu'));
 const DaftarMenu = lazy(() => import('./components/DaftarMenu'));
 const InspirasiMenu = lazy(() => import('./components/InspirasiMenu'));
 
-const API_URL = 'http://localhost:3000';
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
 function getAuthHeaders() {
   const token = localStorage.getItem('accessToken');

@@ -1,5 +1,7 @@
 import { useState } from 'react';
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+
 export default function FormTambahMenu({ onTambah }) {
   const [promptAi, setPromptAi] = useState('');
   const [loadingAi, setLoadingAi] = useState(false);
@@ -21,7 +23,7 @@ export default function FormTambahMenu({ onTambah }) {
 
     try {
       const token = localStorage.getItem('accessToken');
-      const response = await fetch('http://localhost:3000/ai/generate-menu', {
+      const response = await fetch(`${API_URL}/ai/generate-menu`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
